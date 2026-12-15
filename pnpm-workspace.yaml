@@ -1,5 +1,6 @@
 packages:
   - packages/*
   - apps/*
-minimumReleaseAgeExclude:
-  - vite@8.4.3
+
+# Fail fast on an unsupported Node version instead of failing later in odd ways.
+engineStrict: true
