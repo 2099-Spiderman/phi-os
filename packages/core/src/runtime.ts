@@ -7,8 +7,9 @@
  */
 export type Runtime = 'browser' | 'worker' | 'node' | 'unknown'
 
-export function detectRuntime(): Runtime {
-  const g = globalThis as Record<string, unknown>
+/** `host` defaults to the real global object; tests pass a fake one. */
+export function detectRuntime(host: object = globalThis): Runtime {
+  const g = host as Record<string, unknown>
   if (typeof g.window === 'object' && typeof g.document === 'object') return 'browser'
   if (typeof g.WorkerGlobalScope === 'function' && typeof g.importScripts === 'function') {
     return 'worker'

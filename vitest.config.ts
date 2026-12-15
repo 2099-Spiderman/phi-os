@@ -23,6 +23,13 @@ const sqliteWasm = { exclude: ['@sqlite.org/sqlite-wasm'] }
 export default defineConfig({
   optimizeDeps: sqliteWasm,
   test: {
+    coverage: {
+      provider: 'v8',
+      include: ['packages/core/src/**/*.ts'],
+      reporter: ['text', 'html', 'json-summary'],
+      // Day 7 gate: core coverage at 80% or more. Enforced from Day 3 so it never slips.
+      thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
+    },
     projects: [
       {
         test: { name: 'core-node', include: coreTests, environment: 'node' },

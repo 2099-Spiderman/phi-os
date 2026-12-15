@@ -31,7 +31,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test:node
+      - run: pnpm coverage # Node tests, fails under 80% core coverage (Day 7 gate)
       - run: pnpm build
 
   browsers:

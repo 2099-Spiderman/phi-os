@@ -15,12 +15,14 @@
     "test:node": "vitest run --project core-node",
     "test:browser": "vitest run --project 'core-browser*'",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "build": "pnpm -r --if-present build"
+    "build": "pnpm -r --if-present build",
+    "coverage": "vitest run --project core-node --coverage"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
     "playwright": "1.66.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"

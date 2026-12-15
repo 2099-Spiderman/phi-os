@@ -28,5 +28,51 @@
       "quoteStyle": "single",
       "semicolons": "asNeeded"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["packages/core/src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@phi/shell": "Phi Core is device-neutral (Day 2 decision 7): it may not import UI, app, SDK or bundler code.",
+                  "@phi/sdk": "Phi Core is device-neutral (Day 2 decision 7): it may not import UI, app, SDK or bundler code.",
+                  "vite": "Phi Core is device-neutral (Day 2 decision 7): it may not import UI, app, SDK or bundler code.",
+                  "vitest": "Test code belongs in packages/core/test."
+                },
+                "patterns": [
+                  {
+                    "group": ["**/shell/**", "**/sdk/**", "**/apps/**"],
+                    "message": "Phi Core is device-neutral (Day 2 decision 7): it may not import UI, app, SDK or bundler code."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/**", "packages/shell/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@sqlite.org/sqlite-wasm": "Only the Phi Core touches storage (Day 2 decision 1). Go through the SDK.",
+                  "node:sqlite": "Only the Phi Core touches storage (Day 2 decision 1). Go through the SDK."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

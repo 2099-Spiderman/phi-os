@@ -21,6 +21,7 @@ corepack enable          # or install pnpm 12
 pnpm install
 pnpm check               # lint, type check, all tests, build
 pnpm test:node           # core tests in Node only
+pnpm coverage            # Node tests with the 80% core coverage gate
 pnpm exec playwright install chromium firefox webkit
 pnpm test:browser        # the same core tests in three headless browsers
 ```
