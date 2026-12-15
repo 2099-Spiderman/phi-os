@@ -35,6 +35,9 @@ export default defineConfig({
         test: { name: 'core-node', include: coreTests, environment: 'node' },
       },
       {
+        test: { name: 'repo', include: ['tools/test/**/*.test.ts'], environment: 'node' },
+      },
+      {
         optimizeDeps: sqliteWasm,
         test: {
           name: 'core-browser',

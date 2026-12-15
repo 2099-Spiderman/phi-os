@@ -12,15 +12,15 @@
     "format": "biome check --write .",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "test:node": "vitest run --project core-node",
+    "test:node": "vitest run --project core-node --project repo",
     "test:browser": "vitest run --project 'core-browser*'",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "build": "pnpm -r --if-present build",
-    "coverage": "vitest run --project core-node --coverage"
+    "coverage": "vitest run --project core-node --project repo --coverage"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
-    "@types/node": "^26.6.12",
+    "@types/node": "26.6.12",
     "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "playwright": "1.66.0",

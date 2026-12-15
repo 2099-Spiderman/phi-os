@@ -1,8 +1,17 @@
 {
   "files": [],
   "references": [
-    { "path": "packages/core" },
-    { "path": "packages/sdk" },
-    { "path": "packages/shell" }
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/sdk"
+    },
+    {
+      "path": "packages/shell"
+    },
+    {
+      "path": "tools"
+    }
   ]
 }

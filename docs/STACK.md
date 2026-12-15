@@ -28,7 +28,19 @@ Versions are pinned exactly in `package.json` and the lockfile. Sources are list
 4. **Coverage gate from Day 3.** Day 7 requires 80% core coverage. CI enforces that threshold on every push from today, so it can never quietly slip (`pnpm coverage`, Vitest's v8 provider).
 5. **Architecture rules enforced by the linter.** The core cannot import the shell, SDK, apps, Vite or Vitest (it must stay device-neutral), and the shell and apps cannot import SQLite (only the core touches storage). These are Biome `noRestrictedImports` rules in `biome.json`, so breaking Day 2's design fails CI.
 6. **No package younger than a day.** pnpm 12 refuses to install a package version published less than 24 hours ago (its `minimumReleaseAge` supply-chain check; observed on Day 3, when Vite 8.4.3 was 18 hours old and the install failed). We keep that protection on, so Vite is pinned to 8.4.2. A freshly hijacked release usually gets caught and pulled within hours; waiting a day avoids installing it.
-7. **Relay on Cloudflare Workers.** Chosen today, built on Day 17. Alternative considered: a Vercel function. Workers won on the free daily allowance and encrypted secrets that are hidden after being set.
+7. **Exact versions only.** Every dependency is pinned to one exact version (no `^` ranges), and `tools/test/repo.test.ts` fails CI if one slips in. The same install on any machine, any day, gives the same code.
+8. **Relay on Cloudflare Workers.** Chosen today, built on Day 17. Alternative considered: a Vercel function. Workers won on the free daily allowance and encrypted secrets that are hidden after being set.
+
+## What Day 4 starts from
+
+Day 4 builds the data graph. It can start immediately because:
+
+- Both SQLite engines are installed and proven to run FTS5 search and transactions in Node and in browsers.
+- Zod is ready for the six item-type schemas; Yjs for note bodies.
+- The test runner already runs every core test in Node and three browsers, with an 80% coverage gate.
+- Lint rules already stop the core from importing UI code and stop UI code from touching SQLite.
+
+Day 4's first job: write the storage port interface and its two adapters (`sqlite-wasm` with OPFS in a worker, `node:sqlite` on disk), then run one shared test suite against both.
 
 ## What Day 3 does not do
 

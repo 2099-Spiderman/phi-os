@@ -13,6 +13,7 @@ One local data graph that every app shares. Built over 30 days, one careful step
 | `packages/sdk` | The only way apps talk to the core | Days 5-6 |
 | `packages/shell` | The desktop that hosts apps | Day 8 |
 | `apps/` | First-party apps | Week 2 |
+| `tools/` | Repository checks (exact versions, Node pins) | Day 3 |
 
 ## Run it
 

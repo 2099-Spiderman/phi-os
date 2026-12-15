@@ -4,3 +4,6 @@ packages:
 
 # Fail fast on an unsupported Node version instead of failing later in odd ways.
 engineStrict: true
+
+# Save new dependencies as exact versions (no ^ ranges). tools/test/repo.test.ts checks this.
+savePrefix: ""
