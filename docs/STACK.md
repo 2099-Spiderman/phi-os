@@ -12,7 +12,7 @@ Versions are pinned exactly in `package.json` and the lockfile. Sources are list
 | Graph store, Node and future devices | `node:sqlite` (built into Node) | Node 24/26 | sqlite-wasm does not support Node apps [5]; Node ships SQLite itself (release candidate since 25.7) [6]. Both engines have FTS5, proven by tests. |
 | Note text merging (CRDT) | Yjs | 13.6.33 | Day 2 choice for paragraphs two people edit at once. |
 | Item props validation | Zod | 4.6.7 | One schema per item type gives both the runtime check and the TypeScript type. |
-| Shell dev server and build | Vite | 8.4.3 | Rolldown-based, 10-30x faster builds than Vite 7's Rollup [7]. Serves the COOP/COEP headers OPFS needs [5]. |
+| Shell dev server and build | Vite | 8.4.2 | Rolldown-based, 10-30x faster builds than Vite 7's Rollup [7]. Serves the COOP/COEP headers OPFS needs [5]. |
 | Tests and coverage | Vitest + browser mode (Playwright) + v8 coverage | 5.1.2 / Playwright 1.66.0 | One config runs the same files in Node and in real Chromium, Firefox and WebKit [8]. |
 | Lint and format | Biome | 2.6.11 | typescript-eslint does not work with TypeScript 7 (no TS 7 API yet) [9][1]. Biome needs no TypeScript API and has type-aware rules such as `noFloatingPromises` [10]. |
 | CI | GitHub Actions | checkout v6, pnpm/action-setup v6, setup-node v4 | Runs lint, type check, Node tests (Node 24 and 26), shell build, and browser tests on every push [11]. |
@@ -27,7 +27,8 @@ Versions are pinned exactly in `package.json` and the lockfile. Sources are list
 3. **All three browser engines from Day 3, not Day 7.** Day 7 must pass on Chrome, Safari and Firefox. Catching a WebKit difference on Day 4 is cheaper than on Day 7.
 4. **Coverage gate from Day 3.** Day 7 requires 80% core coverage. CI enforces that threshold on every push from today, so it can never quietly slip (`pnpm coverage`, Vitest's v8 provider).
 5. **Architecture rules enforced by the linter.** The core cannot import the shell, SDK, apps, Vite or Vitest (it must stay device-neutral), and the shell and apps cannot import SQLite (only the core touches storage). These are Biome `noRestrictedImports` rules in `biome.json`, so breaking Day 2's design fails CI.
-6. **Relay on Cloudflare Workers.** Chosen today, built on Day 17. Alternative considered: a Vercel function. Workers won on the free daily allowance and encrypted secrets that are hidden after being set.
+6. **No package younger than a day.** pnpm 12 refuses to install a package version published less than 24 hours ago (its `minimumReleaseAge` supply-chain check; observed on Day 3, when Vite 8.4.3 was 18 hours old and the install failed). We keep that protection on, so Vite is pinned to 8.4.2. A freshly hijacked release usually gets caught and pulled within hours; waiting a day avoids installing it.
+7. **Relay on Cloudflare Workers.** Chosen today, built on Day 17. Alternative considered: a Vercel function. Workers won on the free daily allowance and encrypted secrets that are hidden after being set.
 
 ## What Day 3 does not do
 

@@ -12,6 +12,6 @@
     "@phi/core": "workspace:*"
   },
   "devDependencies": {
-    "vite": "8.4.3"
+    "vite": "8.4.2"
   }
 }
