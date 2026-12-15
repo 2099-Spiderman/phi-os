@@ -18,7 +18,7 @@ One local data graph that every app shares. Built over 30 days, one careful step
 ## Run it
 
 ```sh
-corepack enable          # or install pnpm 12
+npm install -g pnpm@12.29.0   # Node 25+ no longer ships corepack
 pnpm install
 pnpm check               # lint, type check, all tests, build
 pnpm test:node           # core tests in Node only
