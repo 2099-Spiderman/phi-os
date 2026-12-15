@@ -1,0 +1,28 @@
+# Phi OS
+
+One local data graph that every app shares. Built over 30 days, one careful step a day.
+
+- Day 1: vision. Day 2: architecture. **Day 3: stack, repo, tests, CI** (this commit).
+- Stack and reasons: [docs/STACK.md](docs/STACK.md)
+
+## Layout
+
+| Folder | What lives there | Built on |
+|---|---|---|
+| `packages/core` | Phi Core: data graph, operation log, event bus, permissions, undo | Days 4-6 |
+| `packages/sdk` | The only way apps talk to the core | Days 5-6 |
+| `packages/shell` | The desktop that hosts apps | Day 8 |
+| `apps/` | First-party apps | Week 2 |
+
+## Run it
+
+```sh
+corepack enable          # or install pnpm 12
+pnpm install
+pnpm check               # lint, type check, all tests, build
+pnpm test:node           # core tests in Node only
+pnpm exec playwright install chromium firefox webkit
+pnpm test:browser        # the same core tests in three headless browsers
+```
+
+Local shortcuts: `PHI_BROWSERS=chromium` runs one engine; `PHI_CHROMIUM_PATH=/path/to/chrome` uses an installed Chromium.

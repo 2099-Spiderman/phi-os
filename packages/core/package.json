@@ -1,0 +1,15 @@
+{
+  "name": "@phi/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Phi Core: the single gatekeeper for the data graph, event bus, permissions and undo.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
+    "yjs": "13.6.33",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "phi-os",
+  "private": true,
+  "description": "Phi OS: one local data graph that every app shares.",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:node": "vitest run --project core-node",
+    "test:browser": "vitest run --project 'core-browser*'",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "build": "pnpm -r --if-present build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "^26.6.12",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.66.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

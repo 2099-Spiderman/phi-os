@@ -1,0 +1,47 @@
+import { playwright } from '@vitest/browser-playwright'
+import { defineConfig } from 'vitest/config'
+
+// One core suite, four hosts: Node plus headless Chromium, Firefox and WebKit.
+// Day 7 requires all three browser engines, so CI runs all three from Day 3.
+const coreTests = ['packages/core/test/**/*.test.ts']
+
+// Local overrides, never needed in CI:
+//   PHI_BROWSERS=chromium            run a subset of engines
+//   PHI_CHROMIUM_PATH=/path/to/chrome use an already installed Chromium
+const engines = (process.env.PHI_BROWSERS ?? 'chromium,firefox,webkit')
+  .split(',')
+  .map((name) => name.trim())
+  .filter((name): name is 'chromium' | 'firefox' | 'webkit' =>
+    ['chromium', 'firefox', 'webkit'].includes(name),
+  )
+const chromiumPath = process.env.PHI_CHROMIUM_PATH
+
+// sqlite-wasm loads its .wasm file relative to itself, so Vite must not pre-bundle it
+// (github.com/sqlite/sqlite-wasm README, "Usage with vite").
+const sqliteWasm = { exclude: ['@sqlite.org/sqlite-wasm'] }
+
+export default defineConfig({
+  optimizeDeps: sqliteWasm,
+  test: {
+    projects: [
+      {
+        test: { name: 'core-node', include: coreTests, environment: 'node' },
+      },
+      {
+        optimizeDeps: sqliteWasm,
+        test: {
+          name: 'core-browser',
+          include: coreTests,
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(
+              chromiumPath ? { launchOptions: { executablePath: chromiumPath } } : {},
+            ),
+            instances: engines.map((browser) => ({ browser })),
+          },
+        },
+      },
+    ],
+  },
+})

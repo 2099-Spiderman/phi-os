@@ -1,0 +1,10 @@
+{
+  "name": "@phi/sdk",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Phi SDK: the only way an app talks to the Phi Core (postMessage, from Day 5).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

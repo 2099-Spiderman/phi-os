@@ -1,0 +1,5 @@
+packages:
+  - packages/*
+  - apps/*
+minimumReleaseAgeExclude:
+  - vite@8.4.3
