@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import * as Y from 'yjs'
 import { z } from 'zod'
 import { detectRuntime, PHI_CORE_VERSION } from '../src/index.ts'
-import { openMemoryDb } from './support/sqlite.ts'
+import { expectedEngine, openMemoryStorage } from './support/storage.ts'
 
 describe('runtime', () => {
   it('knows which host it is in', () => {
@@ -21,8 +21,8 @@ describe('runtime', () => {
 
 describe('SQLite (graph store)', () => {
   it('opens a database, writes and reads rows', async () => {
-    const db = await openMemoryDb()
-    expect(db.engine).toBe(detectRuntime() === 'node' ? 'node:sqlite' : 'sqlite-wasm')
+    const db = await openMemoryStorage()
+    expect(db.engine).toBe(expectedEngine)
     db.exec('CREATE TABLE items (id TEXT PRIMARY KEY, type TEXT NOT NULL) STRICT')
     db.exec("INSERT INTO items VALUES ('i1', 'note'), ('i2', 'task')")
     expect(db.all('SELECT id FROM items WHERE type = ?', ['task'])).toEqual([{ id: 'i2' }])
@@ -30,7 +30,7 @@ describe('SQLite (graph store)', () => {
   })
 
   it('has FTS5 full-text search with ranking', async () => {
-    const db = await openMemoryDb()
+    const db = await openMemoryStorage()
     db.exec('CREATE VIRTUAL TABLE search USING fts5(title, body)')
     db.exec(`INSERT INTO search VALUES
       ('Meeting with Priya', 'Discuss the launch plan'),
@@ -44,7 +44,7 @@ describe('SQLite (graph store)', () => {
   })
 
   it('rolls back a failed transaction completely', async () => {
-    const db = await openMemoryDb()
+    const db = await openMemoryStorage()
     db.exec('CREATE TABLE ops (seq INTEGER PRIMARY KEY, kind TEXT NOT NULL)')
     db.exec('BEGIN')
     db.exec("INSERT INTO ops (kind) VALUES ('create')")

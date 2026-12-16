@@ -38,6 +38,15 @@ export default defineConfig({
         test: { name: 'repo', include: ['tools/test/**/*.test.ts'], environment: 'node' },
       },
       {
+        // Real browser restarts, driven from Node with Playwright (Day 4).
+        test: {
+          name: 'core-e2e',
+          include: ['packages/core/e2e/**/*.e2e.test.ts'],
+          environment: 'node',
+          testTimeout: 180_000,
+        },
+      },
+      {
         optimizeDeps: sqliteWasm,
         test: {
           name: 'core-browser',
