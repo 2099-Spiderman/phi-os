@@ -66,7 +66,11 @@ const companies = ['Acme', 'Globex', 'Initech', 'Umbrella', 'Hooli', 'Vandelay',
 const host = (() => {
   if (expectedEngine === 'node:sqlite') return expectedEngine
   const ua = navigator.userAgent
-  const browser = ua.includes('Firefox/') ? 'firefox' : ua.includes('Chrome/') ? 'chromium' : 'webkit'
+  const browser = ua.includes('Firefox/')
+    ? 'firefox'
+    : ua.includes('Chrome/')
+      ? 'chromium'
+      : 'webkit'
   return `${expectedEngine} ${browser}`
 })()
 
@@ -197,9 +201,7 @@ describe('10,000 items and 30,000 links', () => {
   })
 
   it('records how long seeding took', () => {
-    console.info(
-      `[bench ${host}] seed ${ITEMS} items + ${LINKS} links: ${seedMs.toFixed(0)} ms`,
-    )
+    console.info(`[bench ${host}] seed ${ITEMS} items + ${LINKS} links: ${seedMs.toFixed(0)} ms`)
     expect(seedMs).toBeGreaterThan(0)
   })
 })
