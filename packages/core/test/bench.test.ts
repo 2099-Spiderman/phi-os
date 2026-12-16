@@ -62,6 +62,14 @@ const words = [
 ]
 const companies = ['Acme', 'Globex', 'Initech', 'Umbrella', 'Hooli', 'Vandelay', 'Stark', 'Wayne']
 
+/** Which engine and browser produced a number, so CI logs can be read per browser. */
+const host = (() => {
+  if (expectedEngine === 'node:sqlite') return expectedEngine
+  const ua = navigator.userAgent
+  const browser = ua.includes('Firefox/') ? 'firefox' : ua.includes('Chrome/') ? 'chromium' : 'webkit'
+  return `${expectedEngine} ${browser}`
+})()
+
 function percentile(samples: number[], p: number): number {
   const sorted = [...samples].sort((a, b) => a - b)
   return sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))] as number
@@ -190,7 +198,7 @@ describe('10,000 items and 30,000 links', () => {
 
   it('records how long seeding took', () => {
     console.info(
-      `[bench ${expectedEngine}] seed ${ITEMS} items + ${LINKS} links: ${seedMs.toFixed(0)} ms`,
+      `[bench ${host}] seed ${ITEMS} items + ${LINKS} links: ${seedMs.toFixed(0)} ms`,
     )
     expect(seedMs).toBeGreaterThan(0)
   })
@@ -198,6 +206,6 @@ describe('10,000 items and 30,000 links', () => {
 
 function report(label: string, samples: number[]) {
   console.info(
-    `[bench ${expectedEngine}] ${label}: median ${percentile(samples, 50).toFixed(2)} ms, p95 ${percentile(samples, 95).toFixed(2)} ms`,
+    `[bench ${host}] ${label}: median ${percentile(samples, 50).toFixed(2)} ms, p95 ${percentile(samples, 95).toFixed(2)} ms`,
   )
 }
