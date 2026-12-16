@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:node": "vitest run --project core-node --project repo",
     "test:browser": "vitest run --project 'core-browser*'",
+    "test:e2e": "vitest run --project core-e2e",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "build": "pnpm -r --if-present build",
     "coverage": "vitest run --project core-node --project repo --coverage"
