@@ -43,6 +43,6 @@ graph.undo(batchId)           // both writes undone together
 
 ## Differences from the Day 2 document
 
-- Search covers titles and selected props (person name, org, emails; event location; message snippet; file type). Note body text joins when the Notes app stores Yjs documents (Week 2).
+- Search covers titles and selected props (person name, org, emails; event location; message snippet; file type; note text). Day 5 added the optional `text` prop on notes, the plain-text mirror the TODO rule reads; when the Notes app stores rich text as Yjs (Week 2), `text` stays as its mirror.
 - The device id is a random UUID in the `meta` table. Day 6 replaces it with the device identity key pair.
 - `undo` of `item.delete` is logged as `item.set deleted=false`, and undo of `link.remove` as `link.add` on the same link id, so the five operation kinds from Day 2 are unchanged.

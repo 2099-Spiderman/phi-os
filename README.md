@@ -2,9 +2,9 @@
 
 One local data graph that every app shares. Built over 30 days, one careful step a day.
 
-- Day 1: vision. Day 2: architecture. Day 3: stack, repo, tests, CI. **Day 4: the shared data graph.**
+- Day 1: vision. Day 2: architecture. Day 3: stack, repo, tests, CI. Day 4: the shared data graph. **Day 5: the event bus.**
 - Stack and reasons: [docs/STACK.md](docs/STACK.md)
-- Data graph: [docs/DATA-GRAPH.md](docs/DATA-GRAPH.md) · speed: [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
+- Data graph: [docs/DATA-GRAPH.md](docs/DATA-GRAPH.md) · event bus: [docs/EVENT-BUS.md](docs/EVENT-BUS.md) · speed: [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
 
 ## Layout
 

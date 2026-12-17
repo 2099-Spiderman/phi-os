@@ -80,6 +80,17 @@ export const migrations: readonly string[] = [
       VALUES ('delete', old.rowid, old.title, old.search_text);
   END;
   `,
+  // 2: Day 5. The answer to each write another tab or frame sent, kept in the
+  // same transaction as the write. If the leader changes before the answer
+  // arrives, the sender resends and gets the stored answer instead of a second
+  // write. Old rows are pruned; a resend only ever comes within seconds.
+  `
+  CREATE TABLE requests (
+    n INTEGER PRIMARY KEY,
+    request_id TEXT NOT NULL UNIQUE,
+    response TEXT NOT NULL CHECK (json_valid(response))
+  ) STRICT;
+  `,
 ]
 
 /** Brings the database up to the latest schema. Safe to call on every open. */

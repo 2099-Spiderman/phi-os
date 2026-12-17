@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { Graph, GraphError, type Item, type Json } from '../src/graph/graph.ts'
-import { migrate } from '../src/graph/schema.ts'
+import { migrate, migrations } from '../src/graph/schema.ts'
 import type { ItemType } from '../src/graph/types.ts'
 import { failingOn, openMemoryGraph, openMemoryStorage } from './support/storage.ts'
 
@@ -521,11 +521,23 @@ describe('schema and device', () => {
     const storage = await openMemoryStorage()
     const a = Graph.open(storage)
     a.createItem({ type: 'note', title: 'Kept' })
-    expect(migrate(storage)).toBe(1)
+    expect(migrate(storage)).toBe(migrations.length)
     const b = Graph.open(storage)
     expect(b.deviceId).toBe(a.deviceId)
     expect(b.listItems().map((i) => i.title)).toEqual(['Kept'])
-    expect(storage.all('PRAGMA user_version')).toEqual([{ user_version: 1 }])
+    expect(storage.all('PRAGMA user_version')).toEqual([{ user_version: migrations.length }])
+    storage.close()
+  })
+
+  it('upgrades a Day 4 database in place, keeping its data (Day 5 adds the requests table)', async () => {
+    const storage = await openMemoryStorage()
+    storage.exec(migrations[0] as string)
+    storage.exec('PRAGMA user_version = 1')
+    storage.run("INSERT INTO meta (key, value) VALUES ('device_id', 'day-4-device')")
+    const graph = Graph.open(storage)
+    expect(graph.deviceId).toBe('day-4-device')
+    expect(storage.all('PRAGMA user_version')).toEqual([{ user_version: 2 }])
+    expect(storage.all('SELECT count(*) AS n FROM requests')).toEqual([{ n: 0 }])
     storage.close()
   })
 

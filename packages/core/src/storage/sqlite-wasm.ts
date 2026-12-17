@@ -32,7 +32,12 @@ export async function openWasmStorage(options: WasmStorageOptions): Promise<Stor
   const s = await loadSqlite()
   let db: Db
   if (options.location === 'opfs') {
-    pool ??= s.installOpfsSAHPoolVfs({ name: 'phi-sahpool' })
+    // While another Worker (a closing leader tab) still holds the pool's files,
+    // installing fails; forget the failure so a retry can succeed (Day 5).
+    pool ??= s.installOpfsSAHPoolVfs({ name: 'phi-sahpool' }).catch((error: unknown) => {
+      pool = undefined
+      throw error
+    })
     const util = await pool
     db = new util.OpfsSAHPoolDb(`/${options.name ?? 'phi.db'}`)
   } else {
