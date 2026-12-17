@@ -4,7 +4,11 @@
  * Every write goes through here. Each write becomes exactly one operation, and
  * the operation commits in the same SQLite transaction as the change it
  * describes, so the log and the data can never disagree (Day 2 design). The log
- * is what gives Phi undo today, events on Day 5, an audit trail, and sync on Day 24.
+ * is what gives Phi undo (Day 4), events (Day 5), an audit trail, and sync on Day 24.
+ *
+ * Day 5: after the outermost batch commits, the graph tells its commit
+ * listeners. It never tells them before commit, and a batch that rolls back
+ * tells no one, so nothing can react to a change that did not happen.
  */
 import { HybridClock } from '../hlc.ts'
 import { uuidv7 } from '../ids.ts'
@@ -68,6 +72,19 @@ export interface Operation {
   after: Json
   /** Groups the operations of one user action; undo works on a whole batch. */
   batchId: string
+}
+
+/** An operation plus the facts about its target that events carry. */
+export interface OperationWithContext extends Operation {
+  /** Type of the item changed; for a link operation, the type of the link's `from` item. */
+  itemType: ItemType | null
+  link: {
+    name: LinkName
+    fromId: string
+    toId: string
+    fromType: ItemType
+    toType: ItemType
+  } | null
 }
 
 /** One link as seen from one item: the label reads correctly from that side. */
@@ -136,8 +153,12 @@ interface BatchContext {
   actor: string
 }
 
+/** Called after a batch commits, with that batch's id and the newest operation seq. */
+export type CommitListener = (commit: { batchId: string; lastSeq: number }) => void
+
 export class Graph {
   private batchContext: BatchContext | undefined
+  private readonly commitListeners = new Set<CommitListener>()
 
   private constructor(
     readonly storage: StoragePort,
@@ -163,8 +184,18 @@ export class Graph {
     return new Graph(storage, deviceId, clock, options.actor ?? 'user')
   }
 
+  private isClosed = false
+
   close(): void {
+    if (this.isClosed) return
+    this.isClosed = true
+    this.commitListeners.clear()
     this.storage.close()
+  }
+
+  /** True once `close()` has run. Listeners such as the event bus stop then. */
+  get closed(): boolean {
+    return this.isClosed
   }
 
   /** Where the data lives and whether the browser will keep it. */
@@ -185,12 +216,46 @@ export class Graph {
     }
     const context = { id: uuidv7(), actor }
     this.batchContext = context
+    let result: T
     try {
-      const result = this.storage.transaction(fn)
-      return { batchId: context.id, result }
+      result = this.storage.transaction(fn)
     } finally {
       this.batchContext = undefined
     }
+    this.notifyCommit(context.id)
+    return { batchId: context.id, result }
+  }
+
+  /**
+   * Registers a listener that runs after every committed batch (Day 5). The
+   * event bus and the rule runner use it. Returns a function that removes it.
+   */
+  onCommit(listener: CommitListener): () => void {
+    this.commitListeners.add(listener)
+    return () => this.commitListeners.delete(listener)
+  }
+
+  private notifyCommit(batchId: string): void {
+    if (this.commitListeners.size === 0) return
+    const lastSeq = this.lastSeq()
+    for (const listener of [...this.commitListeners]) {
+      try {
+        listener({ batchId, lastSeq })
+      } catch (error) {
+        // A listener must never undo or hide a commit that already happened.
+        reportListenerError(error)
+      }
+    }
+  }
+
+  /** True while a batch's transaction is open. Nothing may be announced until it commits. */
+  get inBatch(): boolean {
+    return this.batchContext !== undefined
+  }
+
+  /** The seq of the newest operation, or 0 for an empty log. */
+  lastSeq(): number {
+    return Number(first(this.storage, 'SELECT max(seq) AS seq FROM operations')?.seq ?? 0)
   }
 
   /** A single write outside a batch gets its own batch and the default actor. */
@@ -512,6 +577,40 @@ export class Graph {
 
   // ---------------------------------------------------------------- log and undo
 
+  /**
+   * Operations after `seq`, oldest first, with the item and link facts the
+   * event bus needs (item type, link ends). At most `limit` rows per call.
+   */
+  operationsSince(seq: number, limit = 1000): OperationWithContext[] {
+    const rows = this.storage.all(
+      `SELECT o.*, i.type AS item_type, l.from_id AS link_from, l.to_id AS link_to,
+              l.name AS link_name, fi.type AS from_type, ti.type AS to_type
+         FROM operations o
+         LEFT JOIN items i ON i.id = o.target
+         LEFT JOIN links l ON l.id = o.target
+         LEFT JOIN items fi ON fi.id = l.from_id
+         LEFT JOIN items ti ON ti.id = l.to_id
+        WHERE o.seq > ?
+        ORDER BY o.seq
+        LIMIT ?`,
+      [seq, limit],
+    )
+    return rows.map((row) => ({
+      ...toOperation(row),
+      itemType: (row.item_type ?? row.from_type ?? null) as ItemType | null,
+      link:
+        row.link_from === null || row.link_from === undefined
+          ? null
+          : {
+              name: row.link_name as LinkName,
+              fromId: String(row.link_from),
+              toId: String(row.link_to),
+              fromType: row.from_type as ItemType,
+              toType: row.to_type as ItemType,
+            },
+    }))
+  }
+
   operations(filter: { batchId?: string; target?: string } = {}): Operation[] {
     const rows = filter.batchId
       ? this.storage.all('SELECT * FROM operations WHERE batch_id = ? ORDER BY seq', [
@@ -577,6 +676,11 @@ export class Graph {
 }
 
 // ---------------------------------------------------------------- helpers
+
+function reportListenerError(error: unknown): void {
+  // Logged, never thrown: the batch is already committed.
+  console.error('[phi] commit listener failed', error)
+}
 
 function checkTitle(value: unknown): string {
   if (typeof value !== 'string' || value.trim().length === 0) {

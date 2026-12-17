@@ -17,7 +17,14 @@ export const itemTypes = {
     phones: z.array(z.string().min(3)).default([]),
     org: z.string().min(1).optional(),
   }),
-  note: z.strictObject({}),
+  note: z.strictObject({
+    /**
+     * Plain text of the note (Day 5). Rules such as the TODO rule read it and
+     * search indexes it. When the Notes app stores rich text as a Yjs document
+     * (Week 2), this stays as its plain-text mirror.
+     */
+    text: z.string().max(1_000_000).optional(),
+  }),
   task: z.strictObject({
     status: z.enum(['todo', 'doing', 'done']).default('todo'),
     due: dateOrDateTime.optional(),
@@ -105,7 +112,7 @@ export function linkAllows(name: LinkName, fromType: string, toType: string): bo
 
 /**
  * Words from an item's props that search should find, besides its title.
- * Note bodies join this when the Notes app stores Yjs text (Week 2).
+ * Note text joins it from Day 5 (the plain-text mirror of the note).
  */
 export function searchText(type: ItemType, props: Record<string, unknown>): string {
   const parts: unknown[] = []
@@ -113,5 +120,6 @@ export function searchText(type: ItemType, props: Record<string, unknown>): stri
   if (type === 'event') parts.push(props.location)
   if (type === 'file') parts.push(props.mime)
   if (type === 'message') parts.push(props.snippet)
+  if (type === 'note') parts.push(props.text)
   return parts.filter((p): p is string => typeof p === 'string' && p.length > 0).join(' ')
 }

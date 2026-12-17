@@ -1,5 +1,17 @@
 export const PHI_CORE_VERSION = '0.0.0'
+export { EventBus, type EventBusOptions, type EventHandler } from './events/bus.ts'
 export {
+  type EventFilter,
+  eventsFromOperations,
+  matches,
+  type PhiEvent,
+  type Topic,
+  topics,
+} from './events/events.ts'
+export { type Rule, RuleRunner, type RuleRunnerOptions } from './events/rules.ts'
+export { onePersonNamedIn, TODO_RULE_ID, todoLines, todoRule } from './events/todo-rule.ts'
+export {
+  type CommitListener,
   Graph,
   GraphError,
   type GraphOptions,
@@ -11,6 +23,7 @@ export {
   type NewItem,
   type Operation,
   type OperationKind,
+  type OperationWithContext,
   type SearchHit,
 } from './graph/graph.ts'
 export { migrate } from './graph/schema.ts'
@@ -22,6 +35,11 @@ export {
   linkTypes,
 } from './graph/types.ts'
 export { decodeHlc, encodeHlc, HybridClock } from './hlc.ts'
+export { CoreClient, type CoreClientOptions, CoreError } from './host/client.ts'
+export { LEADER_LOCK, type LeaderOptions, serveAsLeader } from './host/leader.ts'
+export { type HelloAnswer, type Method, PROTOCOL_VERSION } from './host/protocol.ts'
+export { CoreHost, type CoreHostOptions } from './host/server.ts'
+export { broadcastTransport, DEFAULT_CHANNEL, type Transport } from './host/transport.ts'
 export { uuidv7 } from './ids.ts'
 export { detectRuntime, type Runtime } from './runtime.ts'
 export {
