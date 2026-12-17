@@ -27,7 +27,10 @@ OPFS, BroadcastChannel) and `packages/core/test/events.test.ts` (same process). 
 | Measurement (target) | Node 26 | Chromium |
 |---|---|---|
 | Frame to frame, write to event, p95 of 1,000 (under 100 ms) | n/a | 26.0 ms (p50 22.7 ms) |
-| Same process, write to delivery, p95 of 1,000 (under 100 ms) | 17.5 ms | see CI |
+| Same process, write to delivery, p95 of 1,000 (under 100 ms) | 17.5 ms | 17.0 ms (CI) |
 
-Most of each number is the deliberate 16 ms coalescing window. Measured 17 Dec 2026 in a 4-core
-cloud container.
+Most of each number is the deliberate 16 ms coalescing window. Local numbers measured 17 Dec 2026
+in a 4-core cloud container.
+
+First CI run (GitHub's ubuntu-latest runner), frame to frame p95: Chromium 28.8 ms, Firefox
+36.0 ms, WebKit 26.0 ms. Same process p95: Chromium 17.0 ms, Firefox 18.0 ms, WebKit 21.0 ms.
