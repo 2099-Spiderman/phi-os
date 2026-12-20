@@ -53,6 +53,20 @@ describe('Core host and client', () => {
   it('serves reads and writes to a client in another context', async () => {
     const name = channel()
     const host = await hostOn(name)
+    // Day 6: an app needs approved grants before it may touch anything.
+    host.permissions.installApp(
+      {
+        id: 'app:notes',
+        name: 'Notes',
+        version: '1.0.0',
+        permissions: {
+          read: ['note', 'person', 'task'],
+          write: ['note', 'person', 'task'],
+          links: ['mentions'],
+        },
+      },
+      { approve: true },
+    )
     const c = client(name, { actor: 'app:notes' })
     const hello = await c.hello()
     expect(hello).toEqual({ protocol: PROTOCOL_VERSION, leaderId: host.leaderId, lastSeq: 0 })

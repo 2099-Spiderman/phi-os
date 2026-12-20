@@ -38,10 +38,11 @@ export default defineConfig({
         test: { name: 'repo', include: ['tools/test/**/*.test.ts'], environment: 'node' },
       },
       {
-        // Real browser restarts, driven from Node with Playwright (Day 4).
+        // Real browsers driven from Node with Playwright: restarts (Day 4), tabs and
+        // frames (Day 5), apps on a second origin (Day 6).
         test: {
           name: 'core-e2e',
-          include: ['packages/core/e2e/**/*.e2e.test.ts'],
+          include: ['packages/*/e2e/**/*.e2e.test.ts'],
           environment: 'node',
           testTimeout: 180_000,
         },

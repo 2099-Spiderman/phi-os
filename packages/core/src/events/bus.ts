@@ -10,7 +10,9 @@
  *     one call per subscriber per flush (about one animation frame, 16 ms),
  *     and nothing is dropped.
  *
- * Permission filtering joins on Day 6, at the point marked below.
+ * The bus serves code inside the Core. Since Day 6, what leaves the Core is
+ * filtered per actor by its grants: the host does it before sending events to
+ * tabs and apps (server.ts), the rule runner before handing them to a rule.
  */
 import type { Graph } from '../graph/graph.ts'
 import { type EventFilter, eventsFromOperations, matches, type PhiEvent } from './events.ts'
@@ -100,7 +102,6 @@ export class EventBus {
 
   private deliver(events: PhiEvent[]): void {
     for (const subscription of [...this.subscriptions]) {
-      // Day 6: drop events whose item type the subscriber has no read grant for.
       const mine = events.filter((event) => matches(subscription.filter, event))
       if (mine.length === 0) continue
       try {

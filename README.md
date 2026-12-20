@@ -2,9 +2,9 @@
 
 One local data graph that every app shares. Built over 30 days, one careful step a day.
 
-- Day 1: vision. Day 2: architecture. Day 3: stack, repo, tests, CI. Day 4: the shared data graph. **Day 5: the event bus.**
+- Day 1: vision. Day 2: architecture. Day 3: stack, repo, tests, CI. Day 4: the shared data graph. Day 5: the event bus. **Day 6: permissions and device identity.**
 - Stack and reasons: [docs/STACK.md](docs/STACK.md)
-- Data graph: [docs/DATA-GRAPH.md](docs/DATA-GRAPH.md) · event bus: [docs/EVENT-BUS.md](docs/EVENT-BUS.md) · speed: [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
+- Data graph: [docs/DATA-GRAPH.md](docs/DATA-GRAPH.md) · event bus: [docs/EVENT-BUS.md](docs/EVENT-BUS.md) · permissions: [docs/PERMISSIONS.md](docs/PERMISSIONS.md) · accounts: [docs/ACCOUNTS.md](docs/ACCOUNTS.md) · speed: [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
 
 ## Layout
 
@@ -26,7 +26,7 @@ pnpm test:node           # core tests in Node only
 pnpm coverage            # Node tests with the 80% core coverage gate
 pnpm exec playwright install chromium firefox webkit
 pnpm test:browser        # the same core tests in three headless browsers
-pnpm test:e2e            # quit and restart each browser, check the data is still there
+pnpm test:e2e            # real browsers: restarts, tabs and frames, apps on a second origin
 ```
 
 Local shortcuts: `PHI_BROWSERS=chromium` runs one engine; `PHI_CHROMIUM_PATH=/path/to/chrome` uses an installed Chromium.

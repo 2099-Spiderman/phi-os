@@ -11,19 +11,30 @@
  * undone like any other change.
  */
 import type { Graph } from '../graph/graph.ts'
+import { GraphAccess } from '../permissions/access.ts'
+import type { Grants } from '../permissions/manifest.ts'
+import { Permissions } from '../permissions/permissions.ts'
 import { first } from '../storage/port.ts'
 import { type EventFilter, eventsFromOperations, matches, type PhiEvent } from './events.ts'
 
 export interface Rule {
   /** Stable id, like `todo`. Writes are logged as `rule:<id>`. */
   id: string
+  /** Shown in the permissions panel, like "TODO lines become tasks". */
+  name: string
+  /**
+   * What the rule may read and write (Day 6). The rule only hears about items
+   * it may read, and every call it makes is checked against these grants,
+   * exactly like an app's.
+   */
+  grants: Partial<Grants>
   filter: EventFilter
   /**
    * Handles one event. Runs inside a batch, so everything it writes commits
    * together with the rule's cursor, or not at all. Events the rule caused
-   * itself are never passed in.
+   * itself are never passed in. `graph` is checked against the rule's grants.
    */
-  handle(event: PhiEvent, graph: Graph): void
+  handle(event: PhiEvent, graph: GraphAccess): void
 }
 
 export interface RuleRunnerOptions {
@@ -40,6 +51,7 @@ export class RuleRunner {
   private stopListening: (() => void) | undefined
   private running = false
   private readonly onError: NonNullable<RuleRunnerOptions['onError']>
+  private readonly permissions: Permissions
 
   constructor(
     private readonly graph: Graph,
@@ -49,6 +61,7 @@ export class RuleRunner {
     this.onError =
       options.onError ??
       ((error, rule) => console.error(`[phi] rule ${rule.id} failed on an event`, error))
+    this.permissions = new Permissions(graph.storage)
   }
 
   /**
@@ -57,6 +70,10 @@ export class RuleRunner {
    * end of the log; it does not rewrite history.
    */
   start(): void {
+    for (const rule of this.rules) {
+      // Day 6: list the rule and its grants in the permissions panel.
+      this.permissions.registerRule(rule.id, rule.name, rule.grants)
+    }
     for (const rule of this.rules) {
       if (this.cursorOf(rule) === undefined) this.saveCursor(rule, this.graph.lastSeq())
     }
@@ -113,6 +130,7 @@ export class RuleRunner {
 
   private catchUp(rule: Rule): void {
     const actor = `rule:${rule.id}`
+    const access = new GraphAccess(this.graph, this.permissions, actor)
     let cursor = this.cursorOf(rule) ?? this.graph.lastSeq()
     for (;;) {
       const ops = this.graph.operationsSince(cursor, PAGE)
@@ -120,9 +138,11 @@ export class RuleRunner {
       const pageEnd = ops.at(-1)?.seq ?? cursor
       for (const event of eventsFromOperations(ops)) {
         if (event.actor === actor || !matches(rule.filter, event)) continue
+        // Grants are read for each event, so a revoke stops the rule at once.
+        if (access.visible([event]).length === 0) continue
         try {
           this.graph.batch(actor, () => {
-            rule.handle(event, this.graph)
+            rule.handle(event, access)
             this.saveCursor(rule, event.seq)
           })
         } catch (error) {

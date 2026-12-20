@@ -6,9 +6,15 @@
  */
 import type { PhiEvent } from '../events/events.ts'
 
-export const PROTOCOL_VERSION = 1
+/**
+ * Version 2 (Day 6): events are addressed to one actor (`audience`) after the
+ * Core has filtered them by that actor's grants, `eventsSince` answers with a
+ * page that says how far it looked, and the permission and identity methods
+ * join. Version 1 messages are ignored, never misread.
+ */
+export const PROTOCOL_VERSION = 2
 
-/** What a tab or frame may ask the Core. Day 6 adds a permission check to every one. */
+/** What a tab or frame may ask the Core. Every one is checked against the asker's grants (Day 6). */
 export const methods = [
   'hello',
   'getItem',
@@ -22,6 +28,14 @@ export const methods = [
   'addLink',
   'removeLink',
   'undo',
+  // Day 6
+  'myGrants',
+  'permissions',
+  'installApp',
+  'approveApp',
+  'revokeGrant',
+  'uninstallApp',
+  'identity',
 ] as const
 
 export type Method = (typeof methods)[number]
@@ -34,6 +48,23 @@ export const writeMethods: ReadonlySet<Method> = new Set([
   'addLink',
   'removeLink',
   'undo',
+  'installApp',
+  'approveApp',
+  'revokeGrant',
+  'uninstallApp',
+])
+
+/**
+ * Methods only the person (`user`, the shell) may call: seeing and changing
+ * grants, and the device identity. An app calling one gets `permission_denied`.
+ */
+export const trustedMethods: ReadonlySet<Method> = new Set([
+  'permissions',
+  'installApp',
+  'approveApp',
+  'revokeGrant',
+  'uninstallApp',
+  'identity',
 ])
 
 export interface RequestMessage {
@@ -43,7 +74,12 @@ export interface RequestMessage {
   id: string
   /** The sending client, so only it takes the answer. */
   from: string
-  /** Who the write is for, such as `user` or `app:tasks`. Checked against grants on Day 6. */
+  /**
+   * Who is asking, such as `user` or `app:tasks`; every request is checked
+   * against this actor's grants. Only same-origin, trusted code can post on
+   * the Core's channel. Apps live on another origin and reach the Core only
+   * through the app bridge, which writes this field itself (bridge.ts).
+   */
   actor: string
   method: Method
   args: unknown[]
@@ -62,7 +98,11 @@ export interface ResponseMessage {
 export interface EventsMessage {
   phi: typeof PROTOCOL_VERSION
   kind: 'events'
+  /** The actor these events were filtered for. Clients of other actors ignore them. */
+  audience?: string
   events: PhiEvent[]
+  /** Every operation up to this seq has been checked, including ones filtered out. */
+  throughSeq: number
 }
 
 /** Sent by a Core when it becomes leader, so waiting clients resend and catch up at once. */

@@ -35,12 +35,55 @@ export {
   linkTypes,
 } from './graph/types.ts'
 export { decodeHlc, encodeHlc, HybridClock } from './hlc.ts'
+export {
+  AppBridge,
+  type AppBridgeOptions,
+  type FrameWindow,
+  frameTransport,
+  type IncomingMessage,
+  type MountedFrame,
+  type RejectReason,
+} from './host/bridge.ts'
 export { CoreClient, type CoreClientOptions, CoreError } from './host/client.ts'
 export { LEADER_LOCK, type LeaderOptions, serveAsLeader } from './host/leader.ts'
-export { type HelloAnswer, type Method, PROTOCOL_VERSION } from './host/protocol.ts'
+export {
+  type HelloAnswer,
+  type Method,
+  PROTOCOL_VERSION,
+  trustedMethods,
+  writeMethods,
+} from './host/protocol.ts'
 export { CoreHost, type CoreHostOptions } from './host/server.ts'
 export { broadcastTransport, DEFAULT_CHANNEL, type Transport } from './host/transport.ts'
+export {
+  type DeviceIdentity,
+  type DeviceIdentityInfo,
+  loadDeviceIdentity,
+  verifyDeviceSignature,
+} from './identity/device.ts'
+export {
+  fileKeyStore,
+  indexedDbKeyStore,
+  type KeyStore,
+  memoryKeyStore,
+} from './identity/keystore.ts'
 export { uuidv7 } from './ids.ts'
+export { canSee, type EventPage, GraphAccess } from './permissions/access.ts'
+export {
+  APP_ID,
+  type AppManifest,
+  type AppManifestInput,
+  type Grants,
+  NO_GRANTS,
+  parseManifest,
+} from './permissions/manifest.ts'
+export {
+  type Access,
+  type Grant,
+  Permissions,
+  type PrincipalView,
+  TRUSTED_ACTOR,
+} from './permissions/permissions.ts'
 export { detectRuntime, type Runtime } from './runtime.ts'
 export {
   openNodeStorage,

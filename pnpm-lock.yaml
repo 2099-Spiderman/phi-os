@@ -223,7 +223,15 @@ importers:
         specifier: 8.4.2
         version: 8.4.2(@types/node@26.6.12)
 
-  packages/sdk: {}
+  packages/sdk:
+    dependencies:
+      '@phi/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      vite:
+        specifier: 8.4.2
+        version: 8.4.2(@types/node@26.6.12)
 
   packages/shell:
     dependencies:

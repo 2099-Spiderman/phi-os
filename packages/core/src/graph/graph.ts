@@ -136,7 +136,9 @@ export class GraphError extends Error {
       | 'deleted'
       | 'invalid_link'
       | 'duplicate_link'
-      | 'nothing_to_undo',
+      | 'nothing_to_undo'
+      | 'permission_denied'
+      | 'invalid_manifest',
     message: string,
     readonly issues?: unknown,
   ) {
@@ -346,13 +348,22 @@ export class Graph {
     return row ? toItem(row) : undefined
   }
 
-  /** Live items, newest first. */
-  listItems(options: { type?: ItemType; limit?: number } = {}): Item[] {
+  /**
+   * Live items, newest first. `type` or `types` narrows the list (Day 6 uses
+   * `types` to show an app only the types it may read); an empty `types` list
+   * matches nothing.
+   */
+  listItems(
+    options: { type?: ItemType; types?: readonly ItemType[]; limit?: number } = {},
+  ): Item[] {
     const limit = options.limit ?? 100
-    const rows = options.type
+    const types = options.type ? [options.type] : options.types
+    if (types && types.length === 0) return []
+    const rows = types
       ? this.storage.all(
-          `SELECT ${ITEM_COLUMNS} FROM items WHERE type = ? AND deleted = 0 ORDER BY id DESC LIMIT ?`,
-          [options.type, limit],
+          `SELECT ${ITEM_COLUMNS} FROM items WHERE type IN (${types.map(() => '?').join(', ')})
+             AND deleted = 0 ORDER BY id DESC LIMIT ?`,
+          [...types, limit],
         )
       : this.storage.all(
           `SELECT ${ITEM_COLUMNS} FROM items WHERE deleted = 0 ORDER BY id DESC LIMIT ?`,

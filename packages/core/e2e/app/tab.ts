@@ -11,7 +11,8 @@ const state = {
   leader: false,
   error: undefined as string | undefined,
   events: [] as PhiEvent[],
-  client: new CoreClient(broadcastTransport(), { actor: `app:${tab}` }),
+  // A Phi tab is the person's own page (same origin as the Core), so it acts as `user`.
+  client: new CoreClient(broadcastTransport()),
 }
 worker.onmessage = (event) => {
   if (event.data?.leader) state.leader = true
