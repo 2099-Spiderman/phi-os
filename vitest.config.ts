@@ -45,6 +45,9 @@ export default defineConfig({
           include: ['packages/*/e2e/**/*.e2e.test.ts'],
           environment: 'node',
           testTimeout: 180_000,
+          // One file at a time: each launches real browsers, and the latency checks (Days 5
+          // and 7) measure wrongly when several browsers compete for a small CI runner's CPUs.
+          fileParallelism: false,
         },
       },
       {

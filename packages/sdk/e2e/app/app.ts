@@ -37,4 +37,8 @@ async function burst(count: number, gapMs: number) {
   return sent
 }
 
-;(window as unknown as { app: unknown }).app = { ready: phi.ready(), call, events, received, burst }
+const ready = phi.ready()
+// A frame the shell never mounted is refused; the test reads that from `call`, so no stray error here.
+ready.catch(() => {})
+
+;(window as unknown as { app: unknown }).app = { ready, call, events, received, burst }
