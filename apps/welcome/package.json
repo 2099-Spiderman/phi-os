@@ -1,0 +1,18 @@
+{
+  "name": "@phi/app-welcome",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Welcome: Phi's first app, a stand-in until the Week 2 apps. Shows what Phi holds, live.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@phi/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "8.4.2"
+  }
+}

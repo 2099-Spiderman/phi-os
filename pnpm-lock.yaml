@@ -207,6 +207,16 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.12))
 
+  apps/welcome:
+    dependencies:
+      '@phi/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+    devDependencies:
+      vite:
+        specifier: 8.4.2
+        version: 8.4.2(@types/node@26.6.12)
+
   packages/core:
     dependencies:
       '@sqlite.org/sqlite-wasm':

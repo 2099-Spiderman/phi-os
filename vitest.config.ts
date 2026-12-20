@@ -35,6 +35,10 @@ export default defineConfig({
         test: { name: 'core-node', include: coreTests, environment: 'node' },
       },
       {
+        // The desktop shell's plain logic: window layout, approval wording (Day 8).
+        test: { name: 'shell', include: ['packages/shell/test/**/*.test.ts'], environment: 'node' },
+      },
+      {
         test: { name: 'repo', include: ['tools/test/**/*.test.ts'], environment: 'node' },
       },
       {
