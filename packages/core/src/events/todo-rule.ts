@@ -12,7 +12,9 @@
  * - It never guesses a person. If no person or more than one person matches,
  *   the task is made without an assignee.
  */
-import type { Graph, Item } from '../graph/graph.ts'
+import type { Item, SearchHit } from '../graph/graph.ts'
+import type { ItemType } from '../graph/types.ts'
+import type { GraphAccess } from '../permissions/access.ts'
 import type { Rule } from './rules.ts'
 
 /**
@@ -29,6 +31,14 @@ export const TODO_RULE_ID = 'todo'
 
 export const todoRule: Rule = {
   id: TODO_RULE_ID,
+  name: 'TODO lines in notes become tasks',
+  // Reads notes and people, makes tasks and links them. It reads tasks only to
+  // find the ones it already made, so it never makes one twice.
+  grants: {
+    read: ['note', 'person', 'task'],
+    write: ['task'],
+    links: ['created_from', 'assigned_to'],
+  },
   filter: { topics: ['item.created', 'item.updated'], itemTypes: ['note'] },
   handle(event, graph) {
     if (event.topic === 'item.updated' && !event.changedFields?.includes('props.text')) return
@@ -50,7 +60,7 @@ export function todoLines(text: string): string[] {
   return lines
 }
 
-function createTask(graph: Graph, note: Item, action: string): void {
+function createTask(graph: GraphAccess, note: Item, action: string): void {
   const origin = `rule:${TODO_RULE_ID}`
   // One task per note line, ever: the source key is the note id plus the line.
   const sourceKey = `${note.id}#${action.toLowerCase().replace(/\s+/g, ' ')}`
@@ -66,7 +76,10 @@ function createTask(graph: Graph, note: Item, action: string): void {
  * The single person whose name or email name is a whole word of the line.
  * "Rahul" matches Rahul Mehta and rahul@acme.test; "Rah" does not.
  */
-export function onePersonNamedIn(graph: Graph, line: string): Item | undefined {
+export function onePersonNamedIn(
+  graph: { search(text: string, options: { types?: ItemType[]; limit?: number }): SearchHit[] },
+  line: string,
+): Item | undefined {
   const words = new Set(
     (line.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => w.length >= MIN_NAME_LENGTH),
   )

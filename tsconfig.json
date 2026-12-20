@@ -11,6 +11,9 @@
       "path": "packages/shell"
     },
     {
+      "path": "apps/welcome"
+    },
+    {
       "path": "tools"
     }
   ]

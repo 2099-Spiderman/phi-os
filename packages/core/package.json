@@ -5,7 +5,8 @@
   "description": "Phi Core: the single gatekeeper for the data graph, event bus, permissions and undo.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts"
   },
   "dependencies": {
     "@sqlite.org/sqlite-wasm": "3.55.0-build1",

@@ -34,3 +34,27 @@ in a 4-core cloud container.
 
 First CI run (GitHub's ubuntu-latest runner), frame to frame p95: Chromium 28.8 ms, Firefox
 36.0 ms, WebKit 26.0 ms. Same process p95: Chromium 17.0 ms, Firefox 18.0 ms, WebKit 21.0 ms.
+
+## Week 1 baseline (Day 7)
+
+The numbers Day 22 is measured against. All from one green CI run of the same commit (4ee3260,
+GitHub's ubuntu-latest runner, 20 Dec 2026), so every column ran on the same machine.
+
+| Measurement (target) | Node 26 | Chromium | Firefox | WebKit |
+|---|---|---|---|---|
+| 2-word search, top 20, p95 (under 200 ms) | 0.96 ms | 2.5 ms | 2.0 ms | 1.0 ms |
+| Links of one typical item, p95 (under 20 ms) | 0.27 ms | 2.7 ms | 2.0 ms | 1.0 ms |
+| Links of the busiest item, 32 links, p95 (under 20 ms) | 0.29 ms | 0.6 ms | 2.0 ms | 1.0 ms |
+| Seeding 10,000 items + 30,000 links | 2.8 s | 5.2 s | 6.4 s | 5.5 s |
+| Same process, write to delivery, p95 (under 100 ms) | 16.9 ms | 17.2 ms | 18.0 ms | 21.0 ms |
+| Frame to frame, write to event, p95 (under 100 ms) | n/a | 22.1 ms | 27.0 ms | 21.0 ms |
+| App frame to app frame through the bridge, p95 (under 100 ms) | n/a | 20.4 ms | 28.0 ms | 22.0 ms |
+
+Firefox and WebKit round their timers to whole milliseconds, which is why their small numbers are
+0, 1 or 2.
+
+**Noise on CI.** The latency checks run on GitHub's shared runners, and their slow tail moves from
+run to run while the middle stays put. The same commit, run twice at once on two runners, gave a
+frame-to-frame p95 in Firefox of 27 ms on one and 109 ms on the other; the median was 24 to 25 ms
+on both. Running the browser test files one at a time (Day 7 fix) removed the worst case, where
+several browsers competed for the runner's CPUs. See [WEEK-1-REVIEW.md](WEEK-1-REVIEW.md).

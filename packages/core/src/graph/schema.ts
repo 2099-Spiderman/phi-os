@@ -91,6 +91,33 @@ export const migrations: readonly string[] = [
     response TEXT NOT NULL CHECK (json_valid(response))
   ) STRICT;
   `,
+  // 3: Day 6 permissions. A principal is an app or a rule. Each grant is one
+  // row (read a type, write a type, or create a link name), so revoking one
+  // grant is deleting one row, and the next call already sees it gone.
+  // Stored answers remember who asked, so one app can never collect another
+  // app's answer by reusing its request id.
+  `
+  CREATE TABLE principals (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL CHECK (kind IN ('app', 'rule')),
+    name TEXT NOT NULL,
+    requested TEXT NOT NULL CHECK (json_valid(requested)),
+    manifest TEXT CHECK (manifest IS NULL OR json_valid(manifest)),
+    awaiting_approval INTEGER NOT NULL DEFAULT 1 CHECK (awaiting_approval IN (0, 1)),
+    installed_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  ) STRICT;
+
+  CREATE TABLE grants (
+    principal TEXT NOT NULL REFERENCES principals (id),
+    access TEXT NOT NULL CHECK (access IN ('read', 'write', 'link')),
+    target TEXT NOT NULL,
+    granted_at TEXT NOT NULL,
+    PRIMARY KEY (principal, access, target)
+  ) STRICT, WITHOUT ROWID;
+
+  ALTER TABLE requests ADD COLUMN actor TEXT NOT NULL DEFAULT 'user';
+  `,
 ]
 
 /** Brings the database up to the latest schema. Safe to call on every open. */

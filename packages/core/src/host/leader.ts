@@ -8,6 +8,7 @@
  * Node has the same Web Locks API, so the same code runs outside browsers.
  */
 import type { Graph } from '../graph/graph.ts'
+import type { DeviceIdentityInfo } from '../identity/device.ts'
 import { CoreHost, type CoreHostOptions } from './server.ts'
 import { broadcastTransport, type Transport } from './transport.ts'
 
@@ -16,6 +17,11 @@ export const LEADER_LOCK = 'phi-core-leader'
 export interface LeaderOptions extends CoreHostOptions {
   /** Opens the graph once this endpoint is leader. Retried while the old leader lets go of the file. */
   open: () => Promise<Graph>
+  /**
+   * Loads (on first run, makes) this device's identity once the graph is open,
+   * for example `(g) => loadDeviceIdentity(g, indexedDbKeyStore()).then((d) => d.info())`.
+   */
+  identify?: (graph: Graph) => Promise<DeviceIdentityInfo>
   /** Default: a BroadcastChannel transport named `phi-core`. */
   transport?: () => Transport
   /** Default: `navigator.locks`. */
@@ -45,8 +51,12 @@ export async function serveAsLeader(options: LeaderOptions): Promise<void> {
       signal ? { mode: 'exclusive', signal } : { mode: 'exclusive' },
       async () => {
         const graph = await openWithRetry(options.open, options.openTimeoutMs ?? 10_000)
+        const identity = options.identify ? await options.identify(graph) : options.identity
         const transport = (options.transport ?? broadcastTransport)()
-        const host = new CoreHost(graph, transport, options)
+        const host = new CoreHost(graph, transport, {
+          ...options,
+          ...(identity !== undefined && { identity }),
+        })
         options.onLeader?.(host)
         await new Promise<void>((resolve) => {
           if (signal?.aborted) resolve()

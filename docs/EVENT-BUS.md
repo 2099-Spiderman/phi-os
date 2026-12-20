@@ -11,7 +11,7 @@ The event bus tells every part of Phi about a change the moment it is committed.
 | `src/events/bus.ts` | `EventBus`: reads committed operations from the log and delivers them to subscribers, coalesced per frame (16 ms). |
 | `src/events/rules.ts` | `RuleRunner`: durable subscribers ("rules") that resume where they stopped after a crash. |
 | `src/events/todo-rule.ts` | The TODO rule from use case 1: a TODO line in a note becomes a linked task. |
-| `src/host/protocol.ts` | Version 1 of the message envelope between the Core and tabs or frames. |
+| `src/host/protocol.ts` | The message envelope between the Core and tabs or frames (version 2 since Day 6). |
 | `src/host/transport.ts` | The transport port; a BroadcastChannel transport for browsers and Node. |
 | `src/host/server.ts` | `CoreHost`: the leader's Core. Answers requests, broadcasts events, applies each write once. |
 | `src/host/client.ts` | `CoreClient`: what a tab or frame uses. Resends until answered, catches up after a leader change. |
@@ -33,8 +33,9 @@ The event bus tells every part of Phi about a change the moment it is committed.
 }
 ```
 
-Events carry ids, never item data. A subscriber that wants the new title asks the Core, so Day 6
-permissions apply in one place: the read.
+Events carry ids, never item data. A subscriber that wants the new title asks the Core, so
+permissions apply in one place: the read. Since Day 6 the Core also sends each actor only the
+events its grants cover (see [PERMISSIONS.md](PERMISSIONS.md)).
 
 ## Using it
 
@@ -54,7 +55,7 @@ In a browser, each tab does this instead (see `packages/core/e2e/app/` for a wor
 serveAsLeader({ open: () => openGraph(), onLeader: (host) => new RuleRunner(host.graph, [todoRule]).start() })
 
 // any page or frame
-const phi = new CoreClient(broadcastTransport(), { actor: 'app:tasks' })
+const phi = new CoreClient(broadcastTransport())   // Phi's own pages act as the person; apps use @phi/sdk
 phi.subscribe({ itemTypes: ['task'] }, (events) => refreshTaskList(events))
 await phi.createItem({ type: 'task', title: 'Send pricing' })
 ```
@@ -88,7 +89,7 @@ await phi.createItem({ type: 'task', title: 'Send pricing' })
   Worker, where animation frames are not available in every browser.
 - An undone delete is reported as `item.updated` with `changedFields: ['deleted']` (not a sixth
   topic), so the five graph topics from Day 2 are unchanged.
-- Permission filtering of events is marked in `bus.ts` and `server.ts` and arrives on Day 6.
+- Permission filtering of events arrived on Day 6, in `server.ts` (per actor, at send time).
 - Notes gained an optional plain-text `text` prop so the TODO rule (and search) can read note text
   before the Notes app's Yjs documents exist (Week 2).
 - Schema migration 2 adds the `requests` table. It is additive, as the sync rule requires.

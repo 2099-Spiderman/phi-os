@@ -1,0 +1,299 @@
+/* Phi desktop (Day 8). Calm, legible, no fixed screen size. */
+:root {
+  --bg: #eef0f3;
+  --surface: #ffffff;
+  --text: #1c2026;
+  --muted: #5b6470;
+  --line: #d5d9df;
+  --accent: #3157d5;
+  --accent-text: #ffffff;
+  --focus: #3157d5;
+  --shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 8px 24px rgb(0 0 0 / 8%);
+  --radius: 10px;
+  --dock: 64px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181d;
+    --surface: #1f242b;
+    --text: #e8ebef;
+    --muted: #9aa3ae;
+    --line: #333a44;
+    --accent: #7b9bff;
+    --accent-text: #0d1220;
+    --focus: #9db4ff;
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 30%);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+.phi-desktop {
+  display: grid;
+  grid-template-rows: auto auto 1fr var(--dock);
+  height: 100dvh;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.phi-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.phi-brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.phi-status {
+  color: var(--muted);
+  flex: 1;
+}
+
+.phi-quiet {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 4px 10px;
+}
+
+.phi-quiet:hover {
+  border-color: var(--line);
+}
+
+.phi-primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  padding: 6px 14px;
+  font-weight: 600;
+}
+
+.phi-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.phi-banner[hidden] {
+  display: none;
+}
+
+.phi-area {
+  position: relative;
+  margin: 0 12px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.phi-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.phi-window[hidden] {
+  display: none;
+}
+
+.phi-window.phi-focused {
+  border-color: var(--accent);
+}
+
+.phi-area[data-mode="single"] .phi-window {
+  border-radius: 0;
+}
+
+.phi-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  user-select: none;
+}
+
+.phi-title {
+  flex: 1;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phi-control {
+  width: 28px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  line-height: 1;
+}
+
+.phi-control:hover {
+  background: var(--bg);
+}
+
+.phi-window iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: var(--surface);
+}
+
+.phi-dock {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+}
+
+.phi-dock-windows {
+  display: flex;
+  gap: 8px;
+}
+
+.phi-dock-apps,
+.phi-dock-item {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 18px;
+}
+
+.phi-dock-item.phi-focused {
+  border-color: var(--accent);
+  border-width: 2px;
+}
+
+.phi-dock-item.phi-minimized {
+  opacity: 0.6;
+}
+
+.phi-glyph {
+  font-weight: 700;
+}
+
+dialog {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  width: min(440px, calc(100vw - 32px));
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 30%);
+}
+
+dialog h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.phi-launcher-search {
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.phi-launcher-list {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.phi-launcher-app {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+}
+
+.phi-launcher-app .phi-glyph {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.phi-app-summary,
+.phi-fine,
+.phi-empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.phi-asks {
+  padding-left: 20px;
+}
+
+.phi-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .phi-window {
+    transition:
+      left 120ms ease,
+      top 120ms ease,
+      width 120ms ease,
+      height 120ms ease;
+  }
+}

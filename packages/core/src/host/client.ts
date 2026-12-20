@@ -11,8 +11,13 @@
  */
 import type { EventFilter, PhiEvent } from '../events/events.ts'
 import { matches } from '../events/events.ts'
-import type { Item, ItemPatch, LinkView, NewItem, SearchHit } from '../graph/graph.ts'
+import type { PhiExport } from '../graph/export.ts'
+import type { Item, ItemPatch, Link, LinkView, NewItem, SearchHit } from '../graph/graph.ts'
 import type { ItemType, LinkName } from '../graph/types.ts'
+import type { DeviceIdentityInfo } from '../identity/device.ts'
+import type { EventPage } from '../permissions/access.ts'
+import type { AppManifestInput, Grants } from '../permissions/manifest.ts'
+import type { Grant, PrincipalView } from '../permissions/permissions.ts'
 import {
   type HelloAnswer,
   isMessage,
@@ -60,7 +65,9 @@ export class CoreClient {
   /** Newest event seq delivered to subscribers. */
   private seen: number | undefined
   private catchingUp: Promise<void> | undefined
-  private readonly actor: string
+  /** Set once the Core has heard from this client, so it sends this actor events. */
+  private registering: Promise<void> | undefined
+  readonly actor: string
   private readonly retryMs: number
   private readonly timeoutMs: number
 
@@ -85,14 +92,30 @@ export class CoreClient {
    */
   async hello(): Promise<HelloAnswer> {
     const answer = (await this.call('hello')) as HelloAnswer
-    this.seen ??= answer.lastSeq
+    if (this.seen === undefined) this.seen = answer.lastSeq
+    else if (answer.lastSeq > this.seen) void this.catchUp()
     return answer
+  }
+
+  /**
+   * Makes sure the Core sends this client's actor events (Day 6: events go
+   * only to actors the Core has heard from, each filtered by its grants).
+   * Anything committed before the Core heard us is fetched by `hello`'s catch-up.
+   */
+  private register(): void {
+    this.registering ??= this.hello().then(
+      () => undefined,
+      () => {
+        this.registering = undefined // no Core yet; the next leader message tries again
+      },
+    )
   }
 
   /** Receives matching events, in order, in batches. Returns a function that unsubscribes. */
   subscribe(filter: EventFilter, handler: (events: PhiEvent[]) => void): () => void {
     const subscriber = { filter, handler }
     this.subscribers.add(subscriber)
+    this.register()
     return () => {
       this.subscribers.delete(subscriber)
     }
@@ -120,14 +143,46 @@ export class CoreClient {
   async deleteItem(id: string): Promise<void> {
     await this.call('deleteItem', id)
   }
-  addLink(fromId: string, name: LinkName, toId: string): Promise<unknown> {
-    return this.call('addLink', fromId, name, toId)
+  addLink(fromId: string, name: LinkName, toId: string): Promise<Link> {
+    return this.call('addLink', fromId, name, toId) as Promise<Link>
   }
   async removeLink(linkId: string): Promise<void> {
     await this.call('removeLink', linkId)
   }
   undo(batchId: string): Promise<string> {
     return this.call('undo', batchId) as Promise<string>
+  }
+
+  // Day 6: permissions and identity.
+  /** What this client's actor may do right now (`all` for the person). */
+  myGrants(): Promise<Grants | 'all'> {
+    return this.call('myGrants') as Promise<Grants | 'all'>
+  }
+  /** Every app and rule with its grants: the permissions panel's data. The person only. */
+  permissions(): Promise<PrincipalView[]> {
+    return this.call('permissions') as Promise<PrincipalView[]>
+  }
+  /** Installs or updates an app. `approve` is the person saying yes at once. The person only. */
+  installApp(manifest: AppManifestInput, options?: { approve?: boolean }): Promise<PrincipalView> {
+    return this.call('installApp', manifest, options ?? {}) as Promise<PrincipalView>
+  }
+  approveApp(id: string): Promise<PrincipalView> {
+    return this.call('approveApp', id) as Promise<PrincipalView>
+  }
+  /** Takes away one grant, or all of them. Takes effect on the app's next call. The person only. */
+  revokeGrant(id: string, grant?: Grant): Promise<PrincipalView> {
+    return this.call('revokeGrant', id, grant) as Promise<PrincipalView>
+  }
+  async uninstallApp(id: string): Promise<void> {
+    await this.call('uninstallApp', id)
+  }
+  /** This device's public identity. The person only. */
+  identity(): Promise<DeviceIdentityInfo> {
+    return this.call('identity') as Promise<DeviceIdentityInfo>
+  }
+  /** The whole graph as one JSON document (docs/EXPORT.md). The person only. */
+  exportGraph(): Promise<PhiExport> {
+    return this.call('exportGraph') as Promise<PhiExport>
   }
 
   /** Sends one request and waits for its answer, resending until a Core answers. */
@@ -184,17 +239,25 @@ export class CoreClient {
         return
       }
       case 'events':
+        // Events filtered for another actor are not ours (no audience: already addressed to us).
+        if (message.audience !== undefined && message.audience !== this.actor) return
         if (this.catchingUp) {
           // Hold live events until the catch-up has delivered everything before them.
-          void this.catchingUp.then(() => this.deliver(message.events))
+          void this.catchingUp.then(() => this.deliver(message.events, message.throughSeq))
         } else {
-          this.deliver(message.events)
+          this.deliver(message.events, message.throughSeq)
         }
         return
       case 'leader':
         // A new Core: resend everything still waiting, and fetch events we may have missed.
         for (const pending of this.pending.values()) this.transport.post(pending.message)
-        if (this.seen !== undefined && message.lastSeq > this.seen) void this.catchUp()
+        if (this.subscribers.size > 0) {
+          // The new Core has not heard of us yet; say hello so it sends us events.
+          this.registering = undefined
+          this.register()
+        } else if (this.seen !== undefined && message.lastSeq > this.seen) {
+          void this.catchUp()
+        }
         return
       case 'request':
         return
@@ -206,9 +269,9 @@ export class CoreClient {
     this.catchingUp ??= (async () => {
       try {
         for (;;) {
-          const events = (await this.call('eventsSince', this.seen ?? 0, 1000)) as PhiEvent[]
-          this.deliver(events)
-          if (events.length < 1000) break
+          const page = (await this.call('eventsSince', this.seen ?? 0, 1000)) as EventPage
+          this.deliver(page.events, page.throughSeq)
+          if (!page.more) break
         }
       } catch {
         // No Core answered; the next leader message tries again.
@@ -219,10 +282,11 @@ export class CoreClient {
     return this.catchingUp
   }
 
-  private deliver(events: PhiEvent[]): void {
+  private deliver(events: PhiEvent[], throughSeq?: number): void {
     const fresh = events.filter((event) => this.seen === undefined || event.seq > this.seen)
+    const newest = Math.max(fresh.at(-1)?.seq ?? 0, throughSeq ?? 0)
+    if (this.seen === undefined || newest > this.seen) this.seen = newest
     if (fresh.length === 0) return
-    this.seen = fresh.at(-1)?.seq ?? this.seen
     for (const subscriber of [...this.subscribers]) {
       const mine = fresh.filter((event) => matches(subscriber.filter, event))
       if (mine.length === 0) continue

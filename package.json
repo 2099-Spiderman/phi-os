@@ -12,7 +12,7 @@
     "format": "biome check --write .",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "test:node": "vitest run --project core-node --project repo",
+    "test:node": "vitest run --project core-node --project shell --project repo",
     "test:browser": "vitest run --project 'core-browser*'",
     "test:e2e": "vitest run --project core-e2e",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",

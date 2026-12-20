@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Welcome</title>
+  </head>
+  <body>
+    <main id="welcome">
+      <h1>Welcome to Phi</h1>
+      <p class="lead">
+        Everything you keep in Phi lives in one place that every app shares. A note, the task
+        it turned into, and the person it is for are linked, so each app can show the others.
+      </p>
+      <h2>What Phi holds now</h2>
+      <ul id="counts" aria-live="polite"></ul>
+      <p class="hint">
+        Try it: open Welcome twice. Anything you add anywhere in Phi updates both windows at once.
+      </p>
+      <h2>What this app may see</h2>
+      <p id="grants">Asking Phi…</p>
+      <p class="hint">
+        Notes, Tasks, Calendar and Files arrive in the second week. Until then, Welcome only reads.
+      </p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

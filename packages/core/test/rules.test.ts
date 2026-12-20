@@ -239,6 +239,8 @@ describe('Day 2 rule: at-least-once for automations (resume, never skip, never r
     graphs.push(graph)
     const broken: Rule = {
       id: 'broken',
+      name: 'Broken',
+      grants: { read: ['note', 'task'], write: ['task'] },
       filter: { itemTypes: ['note'] },
       handle(event, g) {
         g.createItem({ type: 'task', title: 'Half done' })
@@ -263,6 +265,8 @@ describe('Day 2 rule: at-least-once for automations (resume, never skip, never r
     const handled: string[] = []
     const echo: Rule = {
       id: 'echo',
+      name: 'Echo',
+      grants: { read: ['note', 'task'], write: ['note'] },
       filter: {},
       handle(event, g) {
         handled.push(event.topic)
@@ -289,6 +293,8 @@ describe('Day 2 rule: at-least-once for automations (resume, never skip, never r
     let count = 0
     const counter: Rule = {
       id: 'counter',
+      name: 'Counter',
+      grants: { read: ['task'] },
       filter: { itemTypes: ['task'] },
       handle: () => {
         count++

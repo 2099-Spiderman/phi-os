@@ -2,11 +2,12 @@
   "name": "@phi/shell",
   "version": "0.0.0",
   "private": true,
-  "description": "Phi shell: the desktop that hosts apps (designed on Day 8).",
+  "description": "Phi shell: the desktop that hosts apps (Day 8: launcher, windows, dock).",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@phi/core": "workspace:*"

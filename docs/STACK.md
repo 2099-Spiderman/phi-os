@@ -12,7 +12,8 @@ Versions are pinned exactly in `package.json` and the lockfile. Sources are list
 | Graph store, Node and future devices | `node:sqlite` (built into Node) | Node 24/26 | sqlite-wasm does not support Node apps [5]; Node ships SQLite itself (release candidate since 25.7) [6]. Both engines have FTS5, proven by tests. |
 | Note text merging (CRDT) | Yjs | 13.6.33 | Day 2 choice for paragraphs two people edit at once. |
 | Item props validation | Zod | 4.6.7 | One schema per item type gives both the runtime check and the TypeScript type. |
-| Shell dev server and build | Vite | 8.4.2 | Rolldown-based, 10-30x faster builds than Vite 7's Rollup [7]. Serves the COOP/COEP headers OPFS needs [5]. |
+| Shell dev server and build | Vite | 8.4.2 | Rolldown-based, 10-30x faster builds than Vite 7's Rollup [7]. Serves the shell's security headers (Day 8: CSP and COOP; no COEP, because the opfs-sahpool storage needs no cross-origin isolation [5] and COEP would block app frames from their own origins). |
+| Shell and app UI (Day 8) | Plain DOM and CSS, no framework | n/a | The shell is a dock, a launcher, windows and two dialogs. Building them by hand keeps the page free of inline code, so the strict CSP needs no exceptions, and adds no dependency to audit. Week 2 apps may choose a framework inside their own frame. |
 | Tests and coverage | Vitest + browser mode (Playwright) + v8 coverage | 5.1.2 / Playwright 1.66.0 | One config runs the same files in Node and in real Chromium, Firefox and WebKit [8]. |
 | Lint and format | Biome | 2.6.11 | typescript-eslint does not work with TypeScript 7 (no TS 7 API yet) [9][1]. Biome needs no TypeScript API and has type-aware rules such as `noFloatingPromises` [10]. |
 | CI | GitHub Actions | checkout v6, pnpm/action-setup v6, setup-node v4 | Runs lint, type check, Node tests (Node 24 and 26), shell build, and browser tests on every push [11]. |

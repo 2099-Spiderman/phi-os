@@ -2,9 +2,15 @@
   "name": "@phi/sdk",
   "version": "0.0.0",
   "private": true,
-  "description": "Phi SDK: the only way an app talks to the Phi Core (postMessage, from Day 5).",
+  "description": "Phi SDK: the only way an app talks to the Phi Core (postMessage through the shell's app bridge).",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@phi/core": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "8.4.2"
   }
 }

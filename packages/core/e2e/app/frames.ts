@@ -1,6 +1,6 @@
 // Starts the Core in a Worker, then measures how long a write made in frame A
 // takes to reach a subscriber in frame B (Day 5 check, p95 over 1,000 writes).
-import type { CoreClient } from '../../src/index.ts'
+import { broadcastTransport, CoreClient } from '../../src/index.ts'
 
 interface Frame {
   client: CoreClient
@@ -30,6 +30,19 @@ function frame(id: string): Promise<Frame> {
 
 async function measure(writes: number): Promise<number[]> {
   await ready
+  // Day 6: each frame is an app and needs approved grants to write and to hear about tasks.
+  const person = new CoreClient(broadcastTransport())
+  for (const name of ['a', 'b']) {
+    await person.installApp(
+      {
+        id: `app:frame-${name}`,
+        name: `Frame ${name}`,
+        version: '1.0.0',
+        permissions: { read: ['task'], write: ['task'] },
+      },
+      { approve: true },
+    )
+  }
   const [a, b] = await Promise.all([frame('a'), frame('b')])
   await Promise.all([a.client.hello(), b.client.hello()])
   const latencies: number[] = []
