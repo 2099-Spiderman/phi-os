@@ -80,7 +80,11 @@ async function openShell(page: Page) {
     await frame.waitForFunction(() => 'app' in window)
     return frame
   }
-  return { tasks: await frameNamed('tasks'), stranger: await frameNamed('stranger') }
+  return {
+    tasks: await frameNamed('tasks'),
+    writer: await frameNamed('writer'),
+    stranger: await frameNamed('stranger'),
+  }
 }
 
 /** One SDK call inside an app frame, such as `app(frame, 'items', 'create', {...})`. */
@@ -176,4 +180,52 @@ describe.each(selected)('%s', (name) => {
       rmSync(profile, { recursive: true, force: true })
     }
   }, 180_000)
+  it('delivers a write from one app frame to another, through the bridge: p95 under 100 ms over 1,000 writes', async () => {
+    const profile = mkdtempSync(join(tmpdir(), `phi-apps-bench-${name}-`))
+    const type: BrowserType = engines[name]
+    const options = type === chromium && chromiumPath ? { executablePath: chromiumPath } : {}
+    const context = await type.launchPersistentContext(profile, { headless: true, ...options })
+    try {
+      const page = context.pages()[0] ?? (await context.newPage())
+      const { tasks, writer } = await openShell(page)
+      for (const frame of [tasks, writer]) {
+        await frame.evaluate(() => (window as unknown as { app: AppHandle }).app.ready)
+      }
+      // One write every 25 ms, longer than the 16 ms coalescing window, as in Day 5.
+      const sent = await writer.evaluate(() =>
+        (
+          window as unknown as {
+            app: { burst(n: number, gap: number): Promise<Record<string, number>> }
+          }
+        ).app.burst(1000, 25),
+      )
+      await expect
+        .poll(
+          () =>
+            tasks.evaluate(
+              () =>
+                Object.keys((window as unknown as { app: { received: object } }).app.received)
+                  .length,
+            ),
+          { timeout: 20_000 },
+        )
+        .toBe(1000)
+      const received = await tasks.evaluate(
+        () => (window as unknown as { app: { received: Record<string, number> } }).app.received,
+      )
+      const latencies = Object.entries(sent)
+        .map(([id, at]) => (received[id] ?? Number.POSITIVE_INFINITY) - at)
+        .sort((a, b) => a - b)
+      expect(latencies).toHaveLength(1000)
+      const p50 = latencies[499] ?? 0
+      const p95 = latencies[949] ?? 0
+      console.info(
+        `[bench bridge ${name}] app frame to app frame through the bridge, 1,000 writes: p50 ${p50.toFixed(1)} ms, p95 ${p95.toFixed(1)} ms`,
+      )
+      expect(p95).toBeLessThan(100)
+    } finally {
+      await context.close()
+      rmSync(profile, { recursive: true, force: true })
+    }
+  }, 240_000)
 })

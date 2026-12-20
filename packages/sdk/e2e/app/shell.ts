@@ -48,9 +48,19 @@ async function start() {
     },
     { approve: true },
   )
+  await person.installApp(
+    {
+      id: 'app:writer',
+      name: 'Writer',
+      version: '1.0.0',
+      permissions: { read: ['task'], write: ['task'] },
+    },
+    { approve: true },
+  )
   const tasks = frame('tasks')
   // The frame's WindowProxy stays the same object across its navigation, so it is mounted at once.
   bridge.mount('app:tasks', tasks.contentWindow as Window, appsOrigin)
+  bridge.mount('app:writer', frame('writer').contentWindow as Window, appsOrigin)
   frame('stranger')
 }
 

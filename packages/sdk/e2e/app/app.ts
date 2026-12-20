@@ -18,4 +18,23 @@ async function call(group: Group, name: string, ...args: unknown[]) {
   }
 }
 
-;(window as unknown as { app: unknown }).app = { ready: phi.ready(), call, events }
+// Day 7 baseline: when each new item's event arrived here, on the clock all frames share.
+const received: Record<string, number> = {}
+phi.events.subscribe({ topics: ['item.created'] }, (batch) => {
+  const at = performance.timeOrigin + performance.now()
+  for (const event of batch) received[event.id] ??= at
+})
+
+/** Creates `count` tasks, one every `gapMs`, and returns when each was sent. */
+async function burst(count: number, gapMs: number) {
+  const sent: Record<string, number> = {}
+  for (let i = 0; i < count; i++) {
+    const at = performance.timeOrigin + performance.now()
+    const item = await phi.items.create({ type: 'task', title: `Bridge write ${i}` })
+    sent[item.id] = at
+    await new Promise((resolve) => setTimeout(resolve, gapMs))
+  }
+  return sent
+}
+
+;(window as unknown as { app: unknown }).app = { ready: phi.ready(), call, events, received, burst }
