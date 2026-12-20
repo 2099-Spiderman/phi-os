@@ -11,6 +11,7 @@
  */
 import { EventBus, type EventBusOptions } from '../events/bus.ts'
 import type { PhiEvent } from '../events/events.ts'
+import { exportGraph } from '../graph/export.ts'
 import { type Graph, GraphError } from '../graph/graph.ts'
 import type { DeviceIdentityInfo } from '../identity/device.ts'
 import { GraphAccess } from '../permissions/access.ts'
@@ -208,6 +209,8 @@ export class CoreHost {
       case 'identity':
         if (!this.identity) throw new GraphError('not_found', 'This Core has no device identity')
         return this.identity
+      case 'exportGraph':
+        return exportGraph(this.graph)
       default:
         throw new GraphError('invalid_type', `Unknown method ${method}`)
     }

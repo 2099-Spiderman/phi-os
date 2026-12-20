@@ -36,6 +36,8 @@ export const methods = [
   'revokeGrant',
   'uninstallApp',
   'identity',
+  // Day 7
+  'exportGraph',
 ] as const
 
 export type Method = (typeof methods)[number]
@@ -65,6 +67,7 @@ export const trustedMethods: ReadonlySet<Method> = new Set([
   'revokeGrant',
   'uninstallApp',
   'identity',
+  'exportGraph',
 ])
 
 export interface RequestMessage {

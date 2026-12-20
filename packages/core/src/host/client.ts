@@ -11,6 +11,7 @@
  */
 import type { EventFilter, PhiEvent } from '../events/events.ts'
 import { matches } from '../events/events.ts'
+import type { PhiExport } from '../graph/export.ts'
 import type { Item, ItemPatch, Link, LinkView, NewItem, SearchHit } from '../graph/graph.ts'
 import type { ItemType, LinkName } from '../graph/types.ts'
 import type { DeviceIdentityInfo } from '../identity/device.ts'
@@ -178,6 +179,10 @@ export class CoreClient {
   /** This device's public identity. The person only. */
   identity(): Promise<DeviceIdentityInfo> {
     return this.call('identity') as Promise<DeviceIdentityInfo>
+  }
+  /** The whole graph as one JSON document (docs/EXPORT.md). The person only. */
+  exportGraph(): Promise<PhiExport> {
+    return this.call('exportGraph') as Promise<PhiExport>
   }
 
   /** Sends one request and waits for its answer, resending until a Core answers. */

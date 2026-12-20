@@ -10,6 +10,7 @@ export {
 } from './events/events.ts'
 export { type Rule, RuleRunner, type RuleRunnerOptions } from './events/rules.ts'
 export { onePersonNamedIn, TODO_RULE_ID, todoLines, todoRule } from './events/todo-rule.ts'
+export { EXPORT_FORMAT, EXPORT_VERSION, exportGraph, type PhiExport } from './graph/export.ts'
 export {
   type CommitListener,
   Graph,
